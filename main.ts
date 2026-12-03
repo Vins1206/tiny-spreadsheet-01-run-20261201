@@ -10,7 +10,18 @@ const Q=(a,b)=>{a=a??0;b=b??0;const x=R(a),y=R(b);if(x!=y)return x<y?-1:1;if(x==
 const Y=(a,o,b)=>{if(o=='&'){a=S(a);if(X(a))return a;b=S(b);return X(b)?b:a+b}if('<=<>='.includes(o)){if(X(a))return a;if(X(b))return b;const c=Q(a,b);return o=='='?c==0:o=='<>'?c!=0:o=='<'?c<0:o=='>'?c>0:o=='<='?c<=0:c>=0}a=N(a);if(X(a))return a;b=N(b);if(X(b))return b;if(o=='+')return a+b;if(o=='-')return a-b;if(o=='*')return a*b;if(o=='/')return b==0?E('#DIV/0!'):a/b;if(a==0&&b<=0)return E(b?'#DIV/0!':'#NUM!');const p=a**b;return p!=p?E('#NUM!'):p};
 const C=new Map(),V=new Map();
 const L=t=>t[0]=="'"?t.slice(1):t=='TRUE'?true:t=='FALSE'?false:(m=+t)==m?m:t;
-const g=r=>{const v=V.get(r);if(v!==undefined)return v;const t=C.get(r);if(t===undefined)return null;if(t[0]!='=')return L(t);V.set(r,E('#CIRC!'));const w=J(t.slice(1));V.set(r,w);return w};
+const CIRC=E('#CIRC!');
+const g=r=>{
+ const v=V.get(r);
+ if(v!==undefined)return v;
+ const t=C.get(r);
+ if(t===undefined)return null;
+ if(t[0]!='=')return L(t);
+ V.set(r,CIRC);
+ const w=J(t.slice(1));
+ V.set(r,w);
+ return w;
+};
 const H=(c,r)=>g(String.fromCharCode(64+c)+r);
 const A=q=>{const o=[];for(let r=q[1];r<=q[3];r++)for(let c=q[0];c<=q[2];c++)o.push(H(c,r));return o};
 const U=a=>{const o=[];for(const x of a){if(Array.isArray(x)){let e=0;for(const v of A(x)){if(X(v)){if(v.e=='#CIRC!')return v;e=e||v}else if(typeof v=='number')o.push(v)}if(e)return e}else{const v=N(x);if(X(v))return v;o.push(v)}}return o};
@@ -41,7 +52,19 @@ const Z=o=>'<=<>='.includes(o)?0:o=='&'?1:'+-'.includes(o)?2:'*/'.includes(o)?3:
 const R1=/(\d+(?:\.\d+)?|"(?:[^"]*)"|\$?[A-Z]\$?\d+(?::\$?[A-Z]\$?\d+)?|[A-Za-z]+|.)/y;
 const R2=/(<=|>=|<>|[=<>&+\-*/^])/y;
 const J=x=>{const a=s,b=i;s=x;i=0;const v=E1(0);s=a;i=b;return v};
-const E1=p=>{let v=U1();for(;;){R2.lastIndex=i;m=R2.exec(s);if(!m)break;const o=m[0],z=Z(o);if(z<p)break;i+=o.length;v=Y(v,o,E1(z+1))}return v};
+const E1=p=>{
+ let v=U1();
+ for(;;){
+  R2.lastIndex=i;
+  m=R2.exec(s);
+  if(!m)break;
+  const o=m[0],z=Z(o);
+  if(z<p)break;
+  i+=o.length;
+  v=Y(v,o,E1(z+1));
+ }
+ return v;
+};
 const U1=()=>{let v;if(s[i]=='-'){i++;const n=N(U1());return X(n)?n:-n}v=T1();while(s[i]=='%'){i++;const n=N(v);if(X(n))return n;v=n/100}return v};
 const T1=()=>{R1.lastIndex=i;const t=R1.exec(s)[0];i+=t.length;if(t=='('){const v=E1(0);i++;return v}if(t[0]=='"')return t.slice(1,-1);if(t[0]>='0'&&t[0]<='9')return+t;if(t.includes(':')){const a=t.split(':');const u=a[0].replaceAll('$',''),w=a[1].replaceAll('$','');const c1=u.charCodeAt(0)-64,r1=+u.slice(1),c2=w.charCodeAt(0)-64,r2=+w.slice(1);return[Math.min(c1,c2),Math.min(r1,r2),Math.max(c1,c2),Math.max(r1,r2)]}const u=t.replaceAll('$','');if(/^[A-Z]\d+$/.test(u))return H(u.charCodeAt(0)-64,+u.slice(1));if(t=='TRUE')return true;if(t=='FALSE')return false;if(s[i]=='('){i++;const a=[];if(s[i]!=')'){a.push(E1(0));while(s[i]==','){i++;a.push(E1(0))}}i++;return F[t]?F[t](a):E('#NAME?')}return E('#NAME?')};
 const W=v=>X(v)?v.e:typeof v=='boolean'?v?'TRUE':'FALSE':typeof v=='string'?JSON.stringify(v):String(v??0);
